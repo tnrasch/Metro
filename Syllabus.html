@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSCI 681-50: Operations Management - Fall 2025</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: white;
+            color: black;
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Navigation Sidebar */
+        .sidebar {
+            width: 280px;
+            background-color: #2c5f2d;
+            color: white;
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar h2 {
+            color: #7dd87f;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            text-align: center;
+            border-bottom: 2px solid #7dd87f;
+            padding-bottom: 10px;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-menu li {
+            margin-bottom: 8px;
+        }
+
+        .nav-menu a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 12px 15px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+        }
+
+        .nav-menu a:hover {
+            background-color: #7dd87f;
+            color: #2c5f2d;
+            transform: translateX(5px);
+        }
+
+        .nav-menu a.active {
+            background-color: #7dd87f;
+            color: #2c5f2d;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 40px;
+            width: calc(100% - 280px);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #2c5f2d;
+            border-bottom: 3px solid #7dd87f;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+
+        h2 {
+            color: #2c5f2d;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-left: 4px solid #7dd87f;
+            padding-left: 15px;
+        }
+
+        h3 {
+            color: #2c5f2d;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .highlight-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #7dd87f;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .important-info {
+            background-color: #e8f5e8;
+            border: 2px solid #7dd87f;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .important-info strong {
+            color: #2c5f2d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: white;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #2c5f2d;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tr:hover {
+            background-color: #e8f5e8;
+        }
+
+        ul, ol {
+            padding-left: 30px;
+            margin: 15px 0;
+        }
+
+        li {
+            margin-bottom: 5px;
+        }
+
+        a {
+            color: #2c5f2d;
+            text-decoration: underline;
+        }
+
+        a:hover {
+            color: #7dd87f;
+        }
+
+        .contact-info {
+            background-color: #2c5f2d;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .contact-info h3 {
+            color: #7dd87f;
+        }
+
+        .company-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .company-category {
+            background-color: #f8f9fa;
+            border: 2px solid #7dd87f;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .company-category h4 {
+            color: #2c5f2d;
+            margin-bottom: 10px;
+        }
+
+        .progress-indicator {
+            position: fixed;
+            top: 0;
+            left: 280px;
+            width: calc(100% - 280px);
+            height: 4px;
+            background-color: #f0f0f0;
+            z-index: 1000;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #7dd87f;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background-color: #2c5f2d;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-toggle {
+                display: block;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+                padding-top: 70px;
+            }
+
+            .progress-indicator {
+                left: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-toggle" onclick="toggleSidebar()">☰ Menu</button>
+    
+    <div class="progress-indicator">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="container">
+        <nav class="sidebar" id="sidebar">
+            <h2>Course Navigation</h2>
+            <ul class="nav-menu">
+                <li><a href="#" onclick="showSection('overview')" class="active">Course Overview</a></li>
+                <li><a href="#" onclick="showSection('instructor')">Instructor Info</a></li>
+                <li><a href="#" onclick="showSection('outcomes')">Learning Outcomes</a></li>
+                <li><a href="#" onclick="showSection('textbook')">Textbook</a></li>
+                <li><a href="#" onclick="showSection('assignments')">Assignments</a></li>
+                <li><a href="#" onclick="showSection('grading')">Grading Scale</a></li>
+                <li><a href="#" onclick="showSection('schedule')">Schedule</a></li>
+                <li><a href="#" onclick="showSection('policies')">Course Policies</a></li>
+                <li><a href="#" onclick="showSection('university')">University Policies</a></li>
+                <li><a href="#" onclick="showSection('resources')">Student Resources</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <!-- Course Overview Section -->
+            <section id="overview" class="section active">
+                <h1>DSCI 681-50: Operations Management</h1>
+                <div class="important-info">
+                    <strong>Fall Semester 2025 | 4 Credits | Synchronous - Zoom</strong><br>
+                    <strong>Duration:</strong> August 23 – December 13, 2025
+                </div>
+
+                <h2>Course Description</h2>
+                <p>The purpose of this course is to introduce students to the fundamental concepts and techniques of operations management for both service and manufacturing organizations. It will address the role of operations in relation to other functions and the methods to increase organizational effectiveness and efficiency.</p>
+
+                <h3>Topics Covered Include:</h3>
+                <ul>
+                    <li>Product and service design</li>
+                    <li>Continuous improvement and Lean concepts</li>
+                    <li>Quality management</li>
+                    <li>Six Sigma</li>
+                    <li>Capacity planning</li>
+                    <li>Project planning</li>
+                    <li>Inventory management</li>
+                    <li>Supply chain management</li>
+                </ul>
+
+                <h2>Learning Methods</h2>
+                <p>This course uses a variety of assignments in order to measure student outcomes. The in-person discussions and real-world situation examples will add insight to reading materials. Online activities will include quizzes that will cover the classroom and text materials. One research paper will be required to summarize what was learned in the classroom and through the study materials.</p>
+            </section>
+
+            <!-- Instructor Information Section -->
+            <section id="instructor" class="section">
+                <h1>Instructor Information</h1>
+                <div class="contact-info">
+                    <h3>Dr. Tara Rasch</h3>
+                    <p><strong>Email:</strong> tara.rasch@metrostate.edu</p>
+                    <p><strong>Department:</strong> Marketing, Supply Chain Operations Management, and International Business</p>
+                    <p><strong>College:</strong> Management</p>
+                </div>
+
+                <div class="important-info">
+                    <p><strong>Communication Policy:</strong> Email is my preferred method of contact and will result in faster responses to you. Be sure to put the course name in the subject line so that I can differentiate between all the different students and other University community members I work with. Remember to use your Metro State email account to avoid your message going to the spam folder.</p>
+                </div>
+            </section>
+
+            <!-- Learning Outcomes Section -->
+            <section id="outcomes" class="section">
+                <h1>Course Learning Outcomes</h1>
+                <p>Upon completion of this course, students will:</p>
+                <ol>
+                    <li>Learn the fundamental terminology and concepts in operations management.</li>
+                    <li>Analyze business problems and situations using operations management concepts, frameworks, tools, cases, and projects.</li>
+                    <li>Apply quantitative models to problems of service delivery, statistical quality control, forecasting, inventory and materials management, supply chain management, facilities planning, and project scheduling, and interpret the results generated by the models.</li>
+                    <li>Understand the critical role of operations in manufacturing and service.</li>
+                    <li>Recognize and use common tools and models that operations managers use in preparing and presenting data to support the decision-making process.</li>
+                    <li>Understand how concepts and tools in operations management apply in real world situations.</li>
+                    <li>Explain operations management issues and their implications for those outside of operations: finance, marketing, accounting, information systems, suppliers and customers.</li>
+                </ol>
+            </section>
+
+            <!-- Textbook Section -->
+            <section id="textbook" class="section">
+                <h1>Textbook and Required Materials</h1>
+                <div class="highlight-box">
+                    <h3>Required Textbook</h3>
+                    <p><strong>Schroeder, Roger G. and Susan Meyer Goldstein.</strong> <em>Operations Management in the Supply Chain: Sustainability and Resilience: 2024 Release</em></p>
+                </div>
+
+                <h2>First Day® Inclusive Access Model</h2>
+                <p>To enhance your learning experience and provide discounted access to the right course material, this course is part of an inclusive access model called First Day®. You can easily access the digital materials for your course right from D2L/Brightspace.</p>
+
+                <div class="important-info">
+                    <p><strong>Billing:</strong> Metropolitan State University will bill you at the discounted price as a course charge for this course.</p>
+                    <p><strong>Opt-out Option:</strong> You have the option to opt-out of this program in the LMS. However, please be advised it is NOT recommended that you opt-out, as these materials are required to complete this course. If you choose to opt-out, you will be responsible for purchasing your course materials at the full retail price.</p>
+                </div>
+
+                <p>For more information and FAQ's go to <a href="http://customercare.bncollege.com" target="_blank">customercare.bncollege.com</a>.</p>
+            </section>
+
+            <!-- Assignments Section -->
+            <section id="assignments" class="section">
+                <h1>Assignments and Evaluation</h1>
+
+                <h2>Quizzes (50% of Grade)</h2>
+                <div class="highlight-box">
+                    <p>After each Zoom class, there will be one quiz covering the reading materials and class discussions. The quizzes are designed to emphasis topics that will be discussed in the class. There will be a total of <strong>six quizzes</strong>, amounting to 50% of your overall grade.</p>
+                    <p><strong>Important:</strong> The quizzes must be completed by the due date and there will be no make-ups for missed quizzes.</p>
+                </div>
+
+                <h2>Research Paper (50% of Grade)</h2>
+                <p>The research paper is a comprehensive review of the information learned in the classroom and through the study materials. The paper will amount to 50% of your overall grade.</p>
+
+                <h3>Paper Requirements:</h3>
+                <ul>
+                    <li>8-12 pages</li>
+                    <li>Double spaced and 12-point font</li>
+                    <li>All papers should have an Introduction, Body, and Conclusion</li>
+                    <li>Use subtitles for each of the required sections</li>
+                    <li>Citations and proper attribution are expected, as is the use of APA style</li>
+                    <li>AI detection will be applied, and points will be deducted if AI use is determined</li>
+                    <li>Save as a Word document, but PDF will be accepted</li>
+                </ul>
+
+                <h3>Paper Content Requirements:</h3>
+                <p>The paper will be from the perspective of an investor and to determine why and why not you would invest in one of the listed organizations based on the company's operations and supply chain processes and strategies. Include:</p>
+                <ul>
+                    <li>Operation and supply chain structure</li>
+                    <li>Operation and supply chain decisions (process, quality, capacity, inventory, supply chain)</li>
+                    <li>Cross-functional departments and the interactions with operations and supply chain (HR, Finance, Marketing, IT, etc.)</li>
+                    <li>Reasons why to invest based on the operations and supply chain processes and strategies</li>
+                    <li>Reasons to not invest based on the operations and supply chain processes and strategies</li>
+                </ul>
+
+                <h3>Company Selection</h3>
+                <p>Select <strong>one</strong> of the following companies to research:</p>
+                <div class="company-list">
+                    <div class="company-category">
+                        <h4>Retailers</h4>
+                        <ul>
+                            <li>Walmart</li>
+                            <li>Target</li>
+                            <li>Home Depot</li>
+                        </ul>
+                    </div>
+                    <div class="company-category">
+                        <h4>Online Retailers</h4>
+                        <ul>
+                            <li>Amazon</li>
+                            <li>Alibaba</li>
+                        </ul>
+                    </div>
+                    <div class="company-category">
+                        <h4>Manufacturers</h4>
+                        <ul>
+                            <li>BASF</li>
+                            <li>Coca Cola Company</li>
+                            <li>PepsiCo</li>
+                        </ul>
+                    </div>
+                    <div class="company-category">
+                        <h4>Automotive</h4>
+                        <ul>
+                            <li>Ford Motors</li>
+                            <li>BMW</li>
+                            <li>Toyota</li>
+                            <li>Tesla</li>
+                        </ul>
+                    </div>
+                    <div class="company-category">
+                        <h4>Electronics</h4>
+                        <ul>
+                            <li>Apple</li>
+                            <li>Hewlett Packard (HP)</li>
+                            <li>Samsung</li>
+                        </ul>
+                    </div>
+                    <div class="company-category">
+                        <h4>Restaurants</h4>
+                        <ul>
+                            <li>McDonald's</li>
+                            <li>Starbucks</li>
+                        </ul>
+                    </div>
+                    <div class="company-category">
+                        <h4>Health & Beauty</h4>
+                        <ul>
+                            <li>Johnson & Johnson</li>
+                            <li>Unilever</li>
+                            <li>L'Oreal</li>
+                        </ul>
+                    </div>
+                    <div class="company-category">
+                        <h4>Clothing</h4>
+                        <ul>
+                            <li>H&M</li>
+                            <li>Zara</li>
+                        </ul>
+                    </div>
+                    <div class="company-category">
+                        <h4>Sports Apparel</h4>
+                        <ul>
+                            <li>Nike</li>
+                            <li>Adidas</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h2>Extra Credit Assignment</h2>
+                <div class="important-info">
+                    <p>An optional extra credit assignment can be completed at the end of the course. The grade for the assignment will <strong>replace the lowest quiz score</strong> and will not be added to the overall grade for the class. The instructions for the assignment will be provided in D2L and will need to be posted in the Assignments Folder by the required due date. The assignment will include both essay and mathematical problems.</p>
+                </div>
+            </section>
+
+            <!-- Grading Section -->
+            <section id="grading" class="section">
+                <h1>Grading Information</h1>
+
+                <h2>Assignment Breakdown</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Assignment</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>6 Quizzes</td>
+                            <td>50%</td>
+                        </tr>
+                        <tr>
+                            <td>1 Research Paper</td>
+                            <td>50%</td>
+                        </tr>
+                        <tr style="background-color: #2c5f2d; color: white; font-weight: bold;">
+                            <td>Total</td>
+                            <td>100%</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h2>Grade Scale</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Percentage Range</th>
+                            <th>Letter Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>92% or Above</td>
+                            <td>A</td>
+                        </tr>
+                        <tr>
+                            <td>89.5% to 91.99%</td>
+                            <td>A-</td>
+                        </tr>
+                        <tr>
+                            <td>88.5% to 89.49%</td>
+                            <td>B+</td>
+                        </tr>
+                        <tr>
+                            <td>81.5% to 88.49%</td>
+                            <td>B</td>
+                        </tr>
+                        <tr>
+                            <td>79.5% to 81.49%</td>
+                            <td>B-</td>
+                        </tr>
+                        <tr>
+                            <td>77.5% to 79.49%</td>
+                            <td>C+</td>
+                        </tr>
+                        <tr>
+                            <td>71.5% to 77.49%</td>
+                            <td>C</td>
+                        </tr>
+                        <tr>
+                            <td>68.5% to 71.49%</td>
+                            <td>C-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Schedule Section -->
+            <section id="schedule" class="section">
+                <h1>Schedule of Topics and Due Dates</h1>
+                <p>The class meets every other Saturday through Zoom. Assignment due dates are located below.</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Class Dates</th>
+                            <th>Topics</th>
+                            <th>Assignments</th>
+                            <th>Due Dates</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>August 23, 2025</strong></td>
+                            <td>Intro to Operations Management</td>
+                            <td>Read chapters 1, 2, 3</td>
+                            <td>August 23, 2025</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td>Complete quiz for chapters 1, 2, 3</td>
+                            <td><strong>August 30, 2025</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>September 6, 2025</strong></td>
+                            <td>Process Design</td>
+                            <td>Read chapters 4 and 5</td>
+                            <td>September 6, 2025</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td>Complete quiz for chapters 4 and 5</td>
+                            <td><strong>September 13, 2025</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>September 20, 2025</strong></td>
+                            <td>Lean Thinking and Lean Systems</td>
+                            <td>Read chapters 6 and 7</td>
+                            <td>September 20, 2025</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td>Complete quiz for chapters 6 and 7</td>
+                            <td><strong>September 27, 2025</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>October 4, 2025</strong></td>
+                            <td>Managing Quality</td>
+                            <td>Read chapters 8 and 9</td>
+                            <td>October 4, 2025</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td>Complete quiz for chapters 8 and 9</td>
+                            <td><strong>October 11, 2025</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>October 18, 2025</strong></td>
+                            <td>Capacity and Scheduling</td>
+                            <td>Read chapters 10, 11, 12, 13</td>
+                            <td>October 18, 2025</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td>Complete quiz for chapters 10, 11, 12, 13</td>
+                            <td><strong>October 25, 2025</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>November 1, 2025</strong></td>
+                            <td>Inventory</td>
+                            <td>Read chapters 14 and 15</td>
+                            <td>November 1, 2025</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td>Complete quiz for chapters 14 and 15</td>
+                            <td><strong>November 8, 2025</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>November 15, 2025</strong></td>
+                            <td>Supply Chain</td>
+                            <td>Read chapters 16, 17, 18</td>
+                            <td>November 15, 2025</td>
+                        </tr>
+                        <tr style="background-color: #e8f5e8; font-weight: bold;">
+                            <td></td>
+                            <td></td>
+                            <td>Research Paper Completion</td>
+                            <td><strong>December 13, 2025</strong></td>
+                        </tr>
+                        <tr style="background-color: #e8f5e8;">
+                            <td></td>
+                            <td></td>
+                            <td>Optional Extra Credit</td>
+                            <td>December 13, 2025</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Policies Section -->
+            <section id="policies" class="section">
+                <h1>Course Policies</h1>
+
+                <h2>Late Policy for Assignments</h2>
+                <div class="important-info">
+                    <p><strong>Policy:</strong> Quizzes, the research paper, and the optional extra credit assignment are required to be submitted by the Due Date. Assignments that are not submitted by the Due Date will not receive credit unless you receive advanced written approval from the instructor.</p>
+                </div>
+
+                <h2>Class Attendance</h2>
+                <div class="highlight-box">
+                    <p><strong>Attendance is required for this course.</strong> The class meets every other Saturday through Zoom.</p>
+                    <ul>
+                        <li>You are allowed to miss <strong>two classes</strong> for the semester</li>
+                        <li>Missing <strong>three classes</strong> will result in a <strong>10% deduction</strong> of your final score</li>
+                        <li>Missing <strong>four classes</strong> will result in a <strong>20% deduction</strong> of your final score</li>
+                        <li><strong>10% penalty for every class</strong> missed thereafter</li>
+                    </ul>
+                    <p><strong>Recommendation:</strong> If you know you will be missing more than two classes, I highly recommend that you drop the course.</p>
+                </div>
+
+                <h2>Academic Integrity, Plagiarism, and Copyright</h2>
+                <p>The University does not accept knowingly copying the work of others without attribution (plagiarism) or colluding with other students to share answers unless permitted by the instructor (e.g. group project).</p>
+
+                <div class="important-info">
+                    <h3>Plagiarism Policy:</h3>
+                    <ul>
+                        <li><strong>First Offense:</strong> One-time opportunity to redo the assignment with up to 50% point reduction</li>
+                        <li><strong>Repeat Offense:</strong> Assignment receives a grade of zero (0)</li>
+                        <li><strong>Multiple Offenses:</strong> Course failure will result</li>
+                    </ul>
+                </div>
+
+                <p>You should be aware that the university subscribes to plagiarism detection software, and that your papers may be selected for plagiarism checking. In instances of plagiarism or other forms of academic dishonesty, instructors may impose academic sanctions.</p>
+
+                <h3>Resources for Academic Integrity:</h3>
+                <ul>
+                    <li><a href="https://library.metrostate.edu/" target="_blank">Library and Information Services</a></li>
+                    <li><a href="https://www.metrostate.edu/academics/success/tutoring" target="_blank">Tutoring and Testing Services</a></li>
+                    <li><a href="https://www.plagiarism.org/article/what-is-plagiarism" target="_blank">What is Plagiarism?</a></li>
+                </ul>
+            </section>
+
+            <!-- University Policies Section -->
+            <section id="university" class="section">
+                <h1>University Academic Policies</h1>
+
+                <h2>University Non-Attendance and Reporting Policy</h2>
+                <p>The purpose of the Non-Attendance and Reporting Policy is to ensure Federal Title IV regulations are adhered to with respect to a student's enrollment level for the purpose of calculating and paying financial aid.</p>
+
+                <h3>Attendance Definition by Course Type:</h3>
+                <ul>
+                    <li><strong>Classroom Courses:</strong> Student is present in the classroom</li>
+                    <li><strong>Web-Enhanced (Reduced Seat Time):</strong> Student is present in classroom or submits academically relevant assignment</li>
+                    <li><strong>Online Courses:</strong> Student submits at least one academically relevant assignment</li>
+                    <li><strong>Independent Studies:</strong> Student contacts instructor or submits academically relevant assignment</li>
+                </ul>
+
+                <div class="important-info">
+                    <p><strong>Important:</strong> If a student does not attend the first two classes, either live and/or online, that student is automatically dropped from the course.</p>
+                </div>
+
+                <p>Refer to the <a href="https://www.metrostate.edu/about/policies/32331" target="_blank">Non-Attendance and Reporting Policy 2259</a> and <a href="https://www.metrostate.edu/about/policies/32336" target="_blank">Non-Attendance and Reporting Procedure 259</a> for more information.</p>
+            </section>
+
+            <!-- Resources Section -->
+            <section id="resources" class="section">
+                <h1>Student Support Resources</h1>
+
+                <h2>Center for Accessibility Resources</h2>
+                <div class="contact-info">
+                    <h3>Accessibility Support</h3>
+                    <p><strong>Phone:</strong> 651-793-1549</p>
+                    <p><strong>Web:</strong> <a href="https://www.metrostate.edu/accessibility" target="_blank">Center for Accessibility Resources</a></p>
+                    <p>The University provides access to its programs and services by making reasonable accommodations for qualified students. Accommodations may include approval for early registration, note-takers, interpreters for the deaf, adaptive equipment, and testing arrangements.</p>
+                </div>
+
+                <h2>Academic Success Services</h2>
+                <div class="highlight-box">
+                    <p>Information about academic success services such as library support, tutoring, advising, career services, and other academic success supports can be found on the <a href="https://www.metrostate.edu/academics/success" target="_blank">Academic Success Services</a> webpage.</p>
+                </div>
+
+                <h3>Available Services Include:</h3>
+                <ul>
+                    <li>Library support and research assistance</li>
+                    <li>Tutoring services</li>
+                    <li>Academic advising</li>
+                    <li>Career services and job placement</li>
+                    <li>Study groups and peer support</li>
+                    <li>Writing center assistance</li>
+                </ul>
+
+                <h2>Basic Needs, Services, and Support</h2>
+                <div class="highlight-box">
+                    <p>Information about Metro and community support services for basic needs like housing, food, childcare, and healthcare, as well as information about counseling services, and student community supports can be found on the <a href="https://www.metrostate.edu/students/support" target="_blank">Basic Needs, Services, and Support</a> webpage.</p>
+                </div>
+
+                <h3>Support Services Available:</h3>
+                <ul>
+                    <li>Housing assistance and resources</li>
+                    <li>Food pantry and nutrition support</li>
+                    <li>Childcare resources</li>
+                    <li>Healthcare and wellness services</li>
+                    <li>Counseling and mental health support</li>
+                    <li>Student community groups</li>
+                    <li>Financial aid and emergency assistance</li>
+                </ul>
+
+                <h2>Additional Contact Information</h2>
+                <div class="important-info">
+                    <p><strong>Ombudsperson:</strong> (651) 793-1517 - For students who believe they have been falsely accused of plagiarism</p>
+                    <p><strong>Chat with a Librarian:</strong> Available through the <a href="https://library.metrostate.edu/" target="_blank">Library website</a></p>
+                    <p><strong>Turnitin Student Guide:</strong> <a href="https://libguides.metrostate.edu/turnitinstudent" target="_blank">Access here</a></p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Navigation functionality
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Update active nav item
+            const navLinks = document.querySelectorAll('.nav-menu a');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update progress bar
+            updateProgress(sectionId);
+            
+            // Close mobile menu if open
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Progress bar functionality
+        function updateProgress(sectionId) {
+            const sections = ['overview', 'instructor', 'outcomes', 'textbook', 'assignments', 'grading', 'schedule', 'policies', 'university', 'resources'];
+            const currentIndex = sections.indexOf(sectionId);
+            const progress = ((currentIndex + 1) / sections.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const toggleButton = document.querySelector('.mobile-toggle');
+            
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(event.target) && !toggleButton.contains(event.target)) {
+                    sidebar.classList.remove('open');
+                }
+            }
+        });
+
+        // Initialize progress bar
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress('overview');
+        });
+
+        // Smooth scrolling for better UX
+        document.querySelectorAll('.nav-menu a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+            });
+        });
+
+        // Add keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            const sections = ['overview', 'instructor', 'outcomes', 'textbook', 'assignments', 'grading', 'schedule', 'policies', 'university', 'resources'];
+            const currentActive = document.querySelector('.section.active');
+            const currentId = currentActive ? currentActive.id : 'overview';
+            const currentIndex = sections.indexOf(currentId);
+            
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                if (currentIndex < sections.length - 1) {
+                    const nextSection = sections[currentIndex + 1];
+                    const nextLink = document.querySelector(`[onclick="showSection('${nextSection}')"]`);
+                    nextLink.click();
+                }
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                if (currentIndex > 0) {
+                    const prevSection = sections[currentIndex - 1];
+                    const prevLink = document.querySelector(`[onclick="showSection('${prevSection}')"]`);
+                    prevLink.click();
+                }
+            }
+        });
+
+        // Add search functionality
+        function addSearchFunctionality() {
+            const searchContainer = document.createElement('div');
+            searchContainer.innerHTML = `
+                <div style="padding: 20px; border-bottom: 2px solid #7dd87f;">
+                    <input type="text" id="searchInput" placeholder="Search syllabus..." 
+                           style="width: 100%; padding: 10px; border: 1px solid #7dd87f; border-radius: 5px; font-size: 14px;">
+                    <div id="searchResults" style="margin-top: 10px; max-height: 200px; overflow-y: auto;"></div>
+                </div>
+            `;
+            
+            const sidebar = document.getElementById('sidebar');
+            const nav = sidebar.querySelector('.nav-menu');
+            sidebar.insertBefore(searchContainer, nav);
+            
+            const searchInput = document.getElementById('searchInput');
+            const searchResults = document.getElementById('searchResults');
+            
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase().trim();
+                if (query.length < 2) {
+                    searchResults.innerHTML = '';
+                    return;
+                }
+                
+                const allContent = document.querySelectorAll('.section');
+                const results = [];
+                
+                allContent.forEach(section => {
+                    const text = section.textContent.toLowerCase();
+                    if (text.includes(query)) {
+                        const sectionName = section.querySelector('h1').textContent;
+                        results.push({
+                            id: section.id,
+                            name: sectionName,
+                            snippet: text.substr(text.indexOf(query) - 50, 100) + '...'
+                        });
+                    }
+                });
+                
+                if (results.length > 0) {
+                    searchResults.innerHTML = results.map(result => 
+                        `<div style="padding: 8px; cursor: pointer; border-bottom: 1px solid #eee; font-size: 12px;" 
+                              onclick="showSection('${result.id}')">${result.name}</div>`
+                    ).join('');
+                } else {
+                    searchResults.innerHTML = '<div style="padding: 8px; font-size: 12px; color: #999;">No results found</div>';
+                }
+            });
+        }
+        
+        // Initialize search when page loads
+        document.addEventListener('DOMContentLoaded', addSearchFunctionality);
+
+        // Add print functionality
+        function printSyllabus() {
+            // Show all sections for printing
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => {
+                section.style.display = 'block';
+            });
+            
+            // Hide navigation for printing
+            const sidebar = document.querySelector('.sidebar');
+            const progressBar = document.querySelector('.progress-indicator');
+            sidebar.style.display = 'none';
+            progressBar.style.display = 'none';
+            
+            // Adjust main content for printing
+            const mainContent = document.querySelector('.main-content');
+            mainContent.style.marginLeft = '0';
+            mainContent.style.width = '100%';
+            
+            window.print();
+            
+            // Restore original layout after printing
+            setTimeout(() => {
+                sections.forEach((section, index) => {
+                    if (index === 0) {
+                        section.classList.add('active');
+                        section.style.display = 'block';
+                    } else {
+                        section.classList.remove('active');
+                        section.style.display = 'none';
+                    }
+                });
+                sidebar.style.display = 'block';
+                progressBar.style.display = 'block';
+                mainContent.style.marginLeft = '280px';
+                mainContent.style.width = 'calc(100% - 280px)';
+            }, 1000);
+        }
+
+        // Add print button to the first section
+        document.addEventListener('DOMContentLoaded', function() {
+            const overviewSection = document.getElementById('overview');
+            const printButton = document.createElement('button');
+            printButton.innerHTML = '🖨️ Print Full Syllabus';
+            printButton.style.cssText = `
+                background-color: #2c5f2d; 
+                color: white; 
+                border: none; 
+                padding: 10px 20px; 
+                border-radius: 5px; 
+                cursor: pointer; 
+                margin: 20px 0;
+                float: right;
+            `;
+            printButton.onclick = printSyllabus;
+            overviewSection.insertBefore(printButton, overviewSection.firstChild.nextSibling);
+        });
+    </script>
+</body>
+</html>
